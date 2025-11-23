@@ -150,11 +150,12 @@ async function main() {
     }
   ]
 
+  // Clear existing rooms to prevent duplicates
+  await prisma.room.deleteMany({}).catch(() => {})
+  
   for (const room of rooms) {
     await prisma.room.create({
       data: room
-    }).catch(() => {
-      // Room already exists, skip
     })
   }
   console.log('Created/Updated rooms')
@@ -227,11 +228,12 @@ async function main() {
     }
   ]
 
+  // Clear existing instructors to prevent duplicates
+  await prisma.instructor.deleteMany({}).catch(() => {})
+  
   for (const instructor of instructors) {
     await prisma.instructor.create({
       data: instructor
-    }).catch(() => {
-      // Instructor already exists, skip
     })
   }
   console.log('Created/Updated instructors')
@@ -300,37 +302,51 @@ async function main() {
     }
   ]
 
+  // Clear existing activities to prevent duplicates
+  await prisma.activity.deleteMany({}).catch(() => {})
+  
   const createdActivities = []
   for (const activity of activities) {
     const created = await prisma.activity.create({
       data: activity
-    }).catch(async () => {
-      // Activity already exists, fetch it
-      return await prisma.activity.findFirst({
-        where: { name: activity.name }
-      })
     })
-    if (created) createdActivities.push(created)
+    createdActivities.push(created)
   }
   console.log('Created/Updated activities')
 
   // Create instructor users (after instructors are created)
-  const instructorsList = await prisma.instructor.findMany()
-  for (const instructor of instructorsList.slice(0, 3)) {
+  // Create users for the first 3 instructors: John Smith, Sarah Johnson, Mike Davis
+  const instructorNames = ['John Smith', 'Sarah Johnson', 'Mike Davis']
+  const instructorsList = await prisma.instructor.findMany({
+    where: {
+      name: { in: instructorNames }
+    }
+  })
+  
+  for (const instructor of instructorsList) {
     const instructorPassword = await bcrypt.hash('instructor123', 10)
+    // Fix email format: replace all spaces with dots
+    const email = `${instructor.name.toLowerCase().replace(/\s+/g, '.')}@resort.com`
     await prisma.user.upsert({
-      where: { email: `${instructor.name.toLowerCase().replace(' ', '.')}@resort.com` },
-      update: {},
+      where: { email },
+      update: {
+        password: instructorPassword,
+        role: 'INSTRUCTOR'
+      },
       create: {
-        email: `${instructor.name.toLowerCase().replace(' ', '.')}@resort.com`,
+        email,
         name: instructor.name,
         password: instructorPassword,
         role: 'INSTRUCTOR',
         phone: `+1234567${Math.floor(Math.random() * 1000)}`
       }
     })
+    console.log(`Created instructor user: ${email}`)
   }
   console.log('Created instructor users')
+
+  // Clear existing activity slots to prevent duplicates
+  await prisma.activitySlot.deleteMany({}).catch(() => {})
 
   // Create activity slots
   const today = new Date()

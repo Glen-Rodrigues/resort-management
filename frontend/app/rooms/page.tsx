@@ -45,13 +45,20 @@ export default function RoomsPage() {
       if (filters.type) params.append('type', filters.type)
 
       const response = await api.get(`/rooms?${params.toString()}`)
-      let filteredRooms = response.data.rooms
+      let filteredRooms = response.data.rooms || []
+
+      // Remove duplicates by id
+      const uniqueRooms = Array.from(
+        new Map(filteredRooms.map((room: Room) => [room.id, room])).values()
+      )
 
       if (filters.search) {
-        filteredRooms = filteredRooms.filter((room: Room) =>
+        filteredRooms = uniqueRooms.filter((room: Room) =>
           room.name.toLowerCase().includes(filters.search.toLowerCase()) ||
           room.description.toLowerCase().includes(filters.search.toLowerCase())
         )
+      } else {
+        filteredRooms = uniqueRooms
       }
 
       setRooms(filteredRooms)

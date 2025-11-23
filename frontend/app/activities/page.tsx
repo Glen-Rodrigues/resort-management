@@ -53,13 +53,20 @@ export default function ActivitiesPage() {
       if (filters.duration) params.append('duration', filters.duration)
 
       const response = await api.get(`/activities?${params.toString()}`)
-      let filteredActivities = response.data.activities
+      let filteredActivities = response.data.activities || []
+
+      // Remove duplicates by id
+      const uniqueActivities = Array.from(
+        new Map(filteredActivities.map((activity: Activity) => [activity.id, activity])).values()
+      )
 
       if (filters.search) {
-        filteredActivities = filteredActivities.filter((activity: Activity) =>
+        filteredActivities = uniqueActivities.filter((activity: Activity) =>
           activity.name.toLowerCase().includes(filters.search.toLowerCase()) ||
           activity.description.toLowerCase().includes(filters.search.toLowerCase())
         )
+      } else {
+        filteredActivities = uniqueActivities
       }
 
       setActivities(filteredActivities)

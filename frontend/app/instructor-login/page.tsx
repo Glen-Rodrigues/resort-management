@@ -23,8 +23,14 @@ export default function InstructorLoginPage() {
       const response = await api.post("/auth/login", { email, password });
       const { token, user } = response.data;
 
+      if (!user) {
+        toast.error("Login failed: Invalid response");
+        return;
+      }
+
       if (user.role !== "INSTRUCTOR") {
         toast.error("This login is for instructors only");
+        authService.logout();
         return;
       }
 
@@ -32,7 +38,9 @@ export default function InstructorLoginPage() {
       toast.success("Login successful!");
       router.push("/instructor/dashboard");
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Login failed");
+      console.error("Login error:", error);
+      const errorMessage = error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || "Login failed";
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }

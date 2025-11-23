@@ -28,7 +28,13 @@ export default function InstructorsPage() {
   const loadInstructors = async () => {
     try {
       const response = await api.get('/instructors')
-      const instructorsData = response.data.instructors || response.data || []
+      let instructorsData = response.data.instructors || response.data || []
+      
+      // Remove duplicates by id
+      instructorsData = Array.from(
+        new Map(instructorsData.map((instructor: Instructor) => [instructor.id, instructor])).values()
+      )
+      
       setInstructors(instructorsData)
     } catch (error) {
       console.error('Error loading instructors:', error)
