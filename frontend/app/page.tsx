@@ -1,8 +1,54 @@
+'use client'
+
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import api from '@/lib/api'
 import { ArrowRight, Calendar, Users, MapPin } from 'lucide-react'
 
+interface Room {
+  id: string
+  name: string
+  description: string
+  basePrice: number
+  images: string[]
+  type: string
+}
+
+interface Activity {
+  id: string
+  name: string
+  description: string
+  basePrice: number
+  images: string[]
+  difficulty: string
+}
+
 export default function Home() {
+  const [featuredRooms, setFeaturedRooms] = useState<Room[]>([])
+  const [popularActivities, setPopularActivities] = useState<Activity[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const [roomsRes, activitiesRes] = await Promise.all([
+        api.get('/rooms?limit=3'),
+        api.get('/activities?limit=3')
+      ])
+      
+      setFeaturedRooms(roomsRes.data.rooms?.slice(0, 3) || [])
+      setPopularActivities(activitiesRes.data.activities?.slice(0, 3) || [])
+    } catch (error) {
+      console.error('Error loading data:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900">
       <Navbar />
@@ -86,27 +132,47 @@ export default function Home() {
           <h2 className="text-4xl font-bold text-center mb-12 text-gray-900 dark:text-white">
             Featured Rooms
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white dark:bg-gray-900 rounded-lg shadow-lg overflow-hidden">
-                <div className="h-48 bg-gradient-to-r from-primary-400 to-primary-600"></div>
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">
-                    Deluxe Suite {i}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-4">
-                    Spacious rooms with modern amenities and breathtaking views.
-                  </p>
-                  <Link
-                    href="/rooms"
-                    className="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
-                  >
-                    View Details →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+          {loading ? (
+            <div className="text-center py-12">
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            </div>
+          ) : featuredRooms.length > 0 ? (
+            <div className="grid md:grid-cols-3 gap-8">
+              {featuredRooms.map((room) => (
+                <Link key={room.id} href={`/rooms/${room.id}`}>
+                  <div className="bg-white dark:bg-gray-900 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition cursor-pointer">
+                    <div className="h-48 bg-gradient-to-r from-primary-400 to-primary-600 flex items-center justify-center overflow-hidden">
+                      {room.images && room.images.length > 0 && Array.isArray(room.images) ? (
+                        <img src={room.images[0]} alt={room.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-white text-2xl font-bold">{room.name}</span>
+                      )}
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">
+                        {room.name}
+                      </h3>
+                      <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">
+                        {room.description}
+                      </p>
+                      <div className="flex justify-between items-center">
+                        <span className="text-primary-600 dark:text-primary-400 font-semibold">
+                          ${room.basePrice}/night
+                        </span>
+                        <span className="text-primary-600 dark:text-primary-400 font-semibold hover:underline">
+                          View Details →
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 text-gray-600 dark:text-gray-400">
+              No rooms available at the moment.
+            </div>
+          )}
         </div>
       </section>
 
@@ -116,27 +182,47 @@ export default function Home() {
           <h2 className="text-4xl font-bold text-center mb-12 text-gray-900 dark:text-white">
             Popular Activities
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {['Rock Climbing', 'Kayaking', 'Hiking'].map((activity, i) => (
-              <div key={i} className="bg-white dark:bg-gray-900 rounded-lg shadow-lg overflow-hidden">
-                <div className="h-48 bg-gradient-to-r from-green-400 to-blue-600"></div>
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">
-                    {activity}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-4">
-                    Experience the thrill of adventure with our expert-guided activities.
-                  </p>
-                  <Link
-                    href="/activities"
-                    className="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
-                  >
-                    Book Now →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+          {loading ? (
+            <div className="text-center py-12">
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            </div>
+          ) : popularActivities.length > 0 ? (
+            <div className="grid md:grid-cols-3 gap-8">
+              {popularActivities.map((activity) => (
+                <Link key={activity.id} href={`/activities/${activity.id}`}>
+                  <div className="bg-white dark:bg-gray-900 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition cursor-pointer">
+                    <div className="h-48 bg-gradient-to-r from-green-400 to-blue-600 flex items-center justify-center overflow-hidden">
+                      {activity.images && activity.images.length > 0 && Array.isArray(activity.images) ? (
+                        <img src={activity.images[0]} alt={activity.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-white text-2xl font-bold">{activity.name}</span>
+                      )}
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">
+                        {activity.name}
+                      </h3>
+                      <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">
+                        {activity.description}
+                      </p>
+                      <div className="flex justify-between items-center">
+                        <span className="text-primary-600 dark:text-primary-400 font-semibold">
+                          ${activity.basePrice}
+                        </span>
+                        <span className="text-primary-600 dark:text-primary-400 font-semibold hover:underline">
+                          Book Now →
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 text-gray-600 dark:text-gray-400">
+              No activities available at the moment.
+            </div>
+          )}
         </div>
       </section>
 

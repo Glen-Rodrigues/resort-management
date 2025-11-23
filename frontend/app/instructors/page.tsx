@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import api from '@/lib/api'
 import { Award, Languages, Calendar } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 interface Instructor {
   id: string
@@ -27,9 +28,11 @@ export default function InstructorsPage() {
   const loadInstructors = async () => {
     try {
       const response = await api.get('/instructors')
-      setInstructors(response.data.instructors)
+      const instructorsData = response.data.instructors || response.data || []
+      setInstructors(instructorsData)
     } catch (error) {
       console.error('Error loading instructors:', error)
+      toast.error('Failed to load instructors')
     } finally {
       setLoading(false)
     }

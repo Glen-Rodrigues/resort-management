@@ -2,33 +2,117 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Montserrat:wght@600&family=Inter:wght@400;500;600&display=swap');
+
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 248, 251, 255;
+  --background-rgb: 11, 22, 35;
+  --muted-rgb: 148, 163, 184;
+  --neon-cyan: #00E0FF;
+  --neon-green: #22E67A;
+  --font-poppins: 'Poppins', sans-serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+  --font-inter: 'Inter', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background: #0B1623;
+  font-family: var(--font-inter), sans-serif;
+  min-height: 100vh;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  
+  .glass {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+  }
+  
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .card-hover:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 224, 255, 0.15), 0 8px 30px rgba(0, 0, 0, 0.3);
+  }
+  
+  .gradient-text {
+    background: linear-gradient(130deg, #00E0FF 0%, #22E67A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .btn-gradient {
+    background: linear-gradient(130deg, #00E0FF 0%, #22E67A 100%);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(0, 224, 255, 0.3);
+  }
+  
+  .btn-gradient:hover {
+    transform: scale(1.05) rotate(1deg);
+    box-shadow: 0 8px 25px rgba(0, 224, 255, 0.5), 0 0 20px rgba(34, 230, 122, 0.3);
+  }
+  
+  .btn-outline-neon {
+    border: 2px solid #00E0FF;
+    color: #00E0FF;
+    background: transparent;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .btn-outline-neon:hover {
+    background: rgba(0, 224, 255, 0.1);
+    box-shadow: 0 0 20px rgba(0, 224, 255, 0.5);
+    transform: scale(1.05);
+  }
+  
+  .premium-shadow {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+  }
+  
+  .premium-shadow-lg {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 8px 30px rgba(0, 224, 255, 0.1);
+  }
+  
+  .glow-neon {
+    box-shadow: 0 0 20px rgba(0, 224, 255, 0.5), 0 0 40px rgba(34, 230, 122, 0.3);
+  }
+  
+  .title-font {
+    font-family: var(--font-poppins), sans-serif;
+    font-weight: 700;
+  }
+  
+  .header-font {
+    font-family: var(--font-montserrat), sans-serif;
+    font-weight: 600;
+  }
+  
+  .body-font {
+    font-family: var(--font-inter), sans-serif;
+    font-weight: 400;
   }
 }
 

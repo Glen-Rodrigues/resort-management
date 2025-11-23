@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import api from '@/lib/api'
-import { Search, Filter, Calendar } from 'lucide-react'
+import { Search, Filter, Calendar, X } from 'lucide-react'
 
 interface Room {
   id: string
@@ -122,6 +122,22 @@ export default function RoomsPage() {
               <option value="SUITE">Suite</option>
               <option value="VILLA">Villa</option>
             </select>
+          </div>
+          <div className="mt-4">
+            <button
+              onClick={() => setFilters({
+                minPrice: '',
+                maxPrice: '',
+                capacity: '',
+                hasAC: '',
+                type: '',
+                search: ''
+              })}
+              className="flex items-center gap-2 px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500 transition"
+            >
+              <Filter className="w-4 h-4" />
+              Clear Filters
+            </button>
           </div>
         </div>
 

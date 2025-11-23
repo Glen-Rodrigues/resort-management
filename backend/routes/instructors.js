@@ -18,7 +18,7 @@ router.get('/', async (req, res) => {
             id: true,
             date: true,
             startTime: true,
-            endTime,
+            endTime: true,
             capacity: true,
             bookedCount: true,
             activity: {
@@ -75,6 +75,59 @@ router.get('/:id', async (req, res) => {
     res.json({ instructor });
   } catch (error) {
     console.error('Get instructor error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Get instructor's own dashboard data (by user name/email)
+router.get('/me/dashboard', authenticate, requireRole('INSTRUCTOR'), async (req, res) => {
+  try {
+    // Find instructor by matching user name
+    const instructor = await prisma.instructor.findFirst({
+      where: {
+        name: req.user.name
+      },
+      include: {
+        slots: {
+          where: {
+            date: { gte: new Date() }
+          },
+          include: {
+            activity: {
+              select: {
+                id: true,
+                name: true,
+                difficulty: true,
+                duration: true
+              }
+            },
+            bookings: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                    email: true
+                  }
+                }
+              }
+            }
+          },
+          orderBy: [
+            { date: 'asc' },
+            { startTime: 'asc' }
+          ]
+        }
+      }
+    });
+
+    if (!instructor) {
+      return res.status(404).json({ message: 'Instructor profile not found' });
+    }
+
+    res.json({ instructor });
+  } catch (error) {
+    console.error('Get instructor dashboard error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 });

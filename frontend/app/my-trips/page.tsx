@@ -75,19 +75,36 @@ export default function MyTripsPage() {
 
   const downloadInvoice = async (bookingId: string, type: 'room' | 'activity') => {
     try {
-      const response = await api.get(`/bookings/invoice/${bookingId}?type=${type}`, {
-        responseType: 'blob'
-      })
+      const token = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('token='))
+        ?.split('=')[1]
       
-      const url = window.URL.createObjectURL(new Blob([response.data]))
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/bookings/invoice/${bookingId}?type=${type}`,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        }
+      )
+      
+      if (!response.ok) {
+        throw new Error('Failed to download invoice')
+      }
+      
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
       link.setAttribute('download', `invoice-${bookingId}.pdf`)
       document.body.appendChild(link)
       link.click()
       link.remove()
+      window.URL.revokeObjectURL(url)
       toast.success('Invoice downloaded')
     } catch (error) {
+      console.error('Invoice download error:', error)
       toast.error('Failed to download invoice')
     }
   }

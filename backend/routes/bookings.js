@@ -248,7 +248,8 @@ router.get('/my-bookings', authenticate, async (req, res) => {
 // Get invoice PDF
 router.get('/invoice/:bookingId', authenticate, async (req, res) => {
   try {
-    const { bookingId, type } = req.query; // type: 'room' or 'activity'
+    const { bookingId } = req.params;
+    const { type } = req.query; // type: 'room' or 'activity'
 
     let booking;
     if (type === 'room') {

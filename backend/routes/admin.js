@@ -111,10 +111,36 @@ router.get('/dashboard', async (req, res) => {
   }
 });
 
-// Get all bookings
+// Get all bookings with filters
 router.get('/bookings', async (req, res) => {
   try {
-    const roomBookings = await prisma.roomBooking.findMany({
+    const { search, status, type, startDate, endDate } = req.query;
+    
+    const roomBookingWhere = {};
+    const activityBookingWhere = {};
+
+    if (search) {
+      const searchLower = search.toLowerCase();
+      // We'll filter in JavaScript for MySQL compatibility
+    }
+
+    if (status) {
+      roomBookingWhere.status = status;
+      activityBookingWhere.status = status;
+    }
+
+    if (startDate || endDate) {
+      if (startDate) {
+        roomBookingWhere.checkIn = { gte: new Date(startDate) };
+      }
+      if (endDate) {
+        roomBookingWhere.checkOut = { lte: new Date(endDate) };
+      }
+      // Activity booking date filtering will be done in JavaScript
+    }
+
+    let roomBookings = await prisma.roomBooking.findMany({
+      where: roomBookingWhere,
       include: {
         room: true,
         user: {
@@ -128,7 +154,8 @@ router.get('/bookings', async (req, res) => {
       orderBy: { createdAt: 'desc' }
     });
 
-    const activityBookings = await prisma.activityBooking.findMany({
+    let activityBookings = await prisma.activityBooking.findMany({
+      where: activityBookingWhere,
       include: {
         slot: {
           include: {
@@ -147,12 +174,75 @@ router.get('/bookings', async (req, res) => {
       orderBy: { createdAt: 'desc' }
     });
 
+    // Filter by search and date if provided
+    if (search) {
+      const searchLower = search.toLowerCase();
+      roomBookings = roomBookings.filter(booking => 
+        booking.room.name.toLowerCase().includes(searchLower) ||
+        booking.user.name.toLowerCase().includes(searchLower) ||
+        booking.user.email.toLowerCase().includes(searchLower)
+      );
+      activityBookings = activityBookings.filter(booking =>
+        booking.slot.activity.name.toLowerCase().includes(searchLower) ||
+        booking.user.name.toLowerCase().includes(searchLower) ||
+        booking.user.email.toLowerCase().includes(searchLower)
+      );
+    }
+
+    // Filter activity bookings by date if provided
+    if (startDate || endDate) {
+      activityBookings = activityBookings.filter(booking => {
+        const slotDate = new Date(booking.slot.date);
+        if (startDate && slotDate < new Date(startDate)) return false;
+        if (endDate && slotDate > new Date(endDate)) return false;
+        return true;
+      });
+    }
+
     res.json({
       roomBookings,
       activityBookings
     });
   } catch (error) {
     console.error('Get bookings error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Admin: Get all rooms
+router.get('/rooms', async (req, res) => {
+  try {
+    const rooms = await prisma.room.findMany({
+      orderBy: { createdAt: 'desc' }
+    });
+    res.json({ rooms });
+  } catch (error) {
+    console.error('Get rooms error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Admin: Get all activities
+router.get('/activities', async (req, res) => {
+  try {
+    const activities = await prisma.activity.findMany({
+      include: {
+        slots: {
+          include: {
+            instructor: {
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+    res.json({ activities });
+  } catch (error) {
+    console.error('Get activities error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 });
